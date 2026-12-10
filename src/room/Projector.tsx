@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RoomMap } from "./RoomMap";
-import { current } from "./shows";
+import { current, spellLines } from "./shows";
+import { WordReveal, type WordRevealHandle } from "./WordReveal";
 import type { SyncClockHandle } from "./SyncClock";
 import { SyncProof } from "./SyncProof";
 import { useClock } from "./useClock";
@@ -13,19 +14,24 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
   const { clock } = useClock();
   const shows = useShows();
   const room = useRoomState();
-  const [takeover, setTakeover] = useState<string | null>(null);
+  const [takeover, setTakeover] = useState<{ name: string; lines?: string[] } | null>(null);
   const syncClock = useRef<SyncClockHandle>(null);
+  const reveal = useRef<WordRevealHandle>(null);
 
   // Watch the shared timeline for shows that take over the projector.
   useEffect(() => {
     let raf = 0;
-    let was: string | null = null;
+    let was: number | null = null;
     const tick = () => {
       const t = clock.now();
-      const name = current(shows.current, t)?.name ?? null;
-      const now = name === "sync" ? name : null;
-      if (now !== was) setTakeover((was = now));
-      if (now === "sync") syncClock.current?.update(t);
+      const show = current(shows.current, t);
+      const take = show && (show.name === "sync" || show.name === "spell") ? show : null;
+      if ((take?.id ?? null) !== was) {
+        was = take?.id ?? null;
+        setTakeover(take && { name: take.name, lines: take.name === "spell" ? spellLines(take) : undefined });
+      }
+      if (take?.name === "sync") syncClock.current?.update(t);
+      if (take?.name === "spell") reveal.current?.update(t - take.starts_at);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -34,7 +40,8 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
 
   return (
     <>
-    {takeover === "sync" && <SyncProof ref={syncClock} sync={room?.sync} />}
+    {takeover?.name === "sync" && <SyncProof ref={syncClock} sync={room?.sync} />}
+    {takeover?.name === "spell" && <WordReveal ref={reveal} lines={takeover.lines ?? []} />}
     <main className="grid min-h-dvh grid-cols-[1fr_auto] gap-12 p-12">
       <section className="flex flex-col gap-8">
         <header>

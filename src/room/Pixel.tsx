@@ -64,7 +64,7 @@ export function Pixel({ zone }: { zone: number }) {
       style={{ background: "#000" }}
       onClick={() => setJoined(true)}
     >
-      <p ref={caption} className="text-[28vw] font-black leading-none text-black/80" />
+      <p ref={caption} className="text-[45vw] font-black leading-none text-black/80" />
       <div ref={syncBox} className="flex-col items-center gap-6 px-4 text-center" style={{ display: "none" }}>
         <SyncClock ref={syncClock} />
         <p className="font-mono text-base text-white/80">

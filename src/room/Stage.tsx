@@ -3,12 +3,14 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
-const SHOWS = [
+const SHOWS: { name: string; label: string; params?: Record<string, unknown> }[] = [
   { name: "wave", label: "Wave" },
   { name: "pulse", label: "Pulse" },
   { name: "sync", label: "Sync proof" },
   { name: "ripple", label: "Ripple" },
   { name: "countdown", label: "Countdown" },
+  { name: "spell", label: "Spell SUPABASE", params: { word: "supabase" } },
+  { name: "spell", label: "Spell SELECT * FROM crowd;", params: { word: "crowd" } },
 ];
 
 export function Stage() {
@@ -74,8 +76,8 @@ export function Stage() {
       <div className="grid grid-cols-2 gap-3">
         {SHOWS.map((s) => (
           <button
-            key={s.name}
-            onClick={() => play(s.name)}
+            key={s.label}
+            onClick={() => play(s.name, s.params)}
             className="rounded-lg bg-emerald-500 px-4 py-6 text-lg font-semibold text-black active:bg-emerald-400"
           >
             {s.label}

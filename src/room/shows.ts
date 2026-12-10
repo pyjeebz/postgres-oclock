@@ -58,6 +58,13 @@ export function render(show: Show, spot: Spot, t: number): Frame | null {
       if (n <= 0) return { color: hsl(45, fade) };
       return { color: hsl(hue + (10 - n) * 20, 0.15 + 0.55 * beat), text: String(n) };
     }
+    case "spell": {
+      const cell = spellCells(spellLines(show)).cells.get(spot.zone);
+      if (!cell || e < cell.i * SPELL_STEP) return { color: "#000" };
+      const since = e - cell.i * SPELL_STEP;
+      const pop = Math.exp(-since / 400); // a soft glow as the letter lands
+      return { color: hsl(hue + cell.i * 25, (0.75 + 0.25 * pop) * fade), text: cell.ch };
+    }
     case "sync": {
       // The sync proof: every phone ticks on the same Postgres second.
       const ms = t % 1000;
@@ -67,6 +74,33 @@ export function render(show: Show, spot: Spot, t: number): Frame | null {
     default:
       return null;
   }
+}
+
+export const SPELL_STEP = 450; // ms between letters
+export const WORDS: Record<string, string[]> = {
+  supabase: ["SUPA", "BASE"],
+  crowd: ["SELECT", "* FROM", "CROWD;"],
+};
+
+export const spellLines = (show: Show) => WORDS[String(show.params.word)] ?? WORDS.supabase;
+
+/**
+ * Which zone holds which letter. The word is read from the stage, looking at
+ * the audience: the back row is the first line, and each line runs from the
+ * audience's right (col COLS-1) to their left, so it's mirrored for them.
+ */
+export function spellCells(lines: string[]) {
+  const cells = new Map<number, { ch: string; i: number }>();
+  let i = 0;
+  lines.slice(0, ROWS).forEach((line, row) => {
+    const start = Math.floor((COLS - line.length) / 2);
+    [...line].forEach((ch, j) => {
+      if (ch === " ") return;
+      const col = COLS - 1 - (start + j);
+      cells.set(row * COLS + col + 1, { ch, i: i++ });
+    });
+  });
+  return { cells, count: i };
 }
 
 /** The show that owns this moment (the latest one that has started). */
