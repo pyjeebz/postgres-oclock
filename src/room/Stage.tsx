@@ -12,6 +12,22 @@ export function Stage() {
   const [key, setKey] = useState("");
   const [lead, setLead] = useState(3);
   const [log, setLog] = useState<string[]>([]);
+  const [auto, setAuto] = useState<{ autoplay: boolean; every_min: number } | null>(null);
+
+  useEffect(() => {
+    void supabase().rpc("autoplay_status").then(({ data }) => setAuto(data));
+  }, []);
+
+  const toggleAuto = async (enabled: boolean, every = auto?.every_min ?? 3) => {
+    const { data, error } = await supabase().rpc("set_autoplay", { key, enabled, every_min: every });
+    if (error) setLog((l) => [`✗ autoplay: ${error.message}`, ...l].slice(0, 8));
+    else setAuto(data);
+  };
+
+  const playSet = async () => {
+    const { error } = await supabase().rpc("play_set", { key });
+    setLog((l) => [error ? `✗ set: ${error.message}` : "▶ full set", ...l].slice(0, 8));
+  };
 
   useEffect(() => {
     try {
@@ -60,6 +76,35 @@ export function Stage() {
           </button>
         ))}
       </div>
+      <section className="flex flex-col gap-3 rounded-lg border border-neutral-800 p-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-semibold">Autoplay (pg_cron)</p>
+            <p className="text-sm text-neutral-400">Postgres plays the set every {auto?.every_min ?? 3} min. Pauses 90 s after you press a show.</p>
+          </div>
+          <button
+            onClick={() => toggleAuto(!auto?.autoplay)}
+            className={`rounded-full px-5 py-2 font-semibold ${auto?.autoplay ? "bg-emerald-500 text-black" : "bg-neutral-800 text-neutral-300"}`}
+          >
+            {auto?.autoplay ? "ON" : "OFF"}
+          </button>
+        </div>
+        <label className="flex items-center gap-3 text-sm text-neutral-400">
+          Every
+          {[1, 2, 3, 5].map((m) => (
+            <button
+              key={m}
+              onClick={() => toggleAuto(auto?.autoplay ?? false, m)}
+              className={`rounded px-3 py-1 font-mono ${auto?.every_min === m ? "bg-neutral-200 text-black" : "bg-neutral-800"}`}
+            >
+              {m}m
+            </button>
+          ))}
+        </label>
+        <button onClick={playSet} className="rounded-lg border border-emerald-500 py-3 font-semibold text-emerald-300">
+          Play the full set now
+        </button>
+      </section>
       <ul className="font-mono text-sm text-neutral-400">
         {log.map((l, i) => (
           <li key={i}>{l}</li>
