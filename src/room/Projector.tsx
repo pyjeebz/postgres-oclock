@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFreshBuild } from "./useFreshBuild";
 import { HowItWorks } from "./HowItWorks";
 import { RoomMap } from "./RoomMap";
 import { current, spellLines } from "./shows";
@@ -18,6 +19,7 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
   const [takeover, setTakeover] = useState<{ name: string; lines?: string[] } | null>(null);
   const syncClock = useRef<SyncClockHandle>(null);
   const reveal = useRef<WordRevealHandle>(null);
+  useFreshBuild(clock, shows);
 
   // Watch the shared timeline for shows that take over the projector.
   useEffect(() => {

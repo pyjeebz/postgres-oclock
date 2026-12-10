@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { spotOf } from "./layout";
 import { current, render } from "./shows";
 import { useClock } from "./useClock";
+import { useFreshBuild } from "./useFreshBuild";
 import { useHello } from "./useHello";
 import { useShows } from "./useShows";
 import { SyncClock, type SyncClockHandle } from "./SyncClock";
@@ -18,6 +19,20 @@ export function Pixel({ zone }: { zone: number }) {
   const syncBox = useRef<HTMLDivElement>(null);
   const syncClock = useRef<SyncClockHandle>(null);
   const [joined, setJoined] = useState(false);
+  useFreshBuild(clock, shows);
+
+  // After an automatic reload, carry on as a joined pixel.
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
+      if (sessionStorage.getItem("joined")) setJoined(true);
+    } catch {}
+  }, []);
+  useEffect(() => {
+    try {
+      if (joined) sessionStorage.setItem("joined", "1");
+    } catch {}
+  }, [joined]);
   const [live, setLive] = useState(false);
 
   // The render loop: every frame, ask render() what colour this spot is right now.
