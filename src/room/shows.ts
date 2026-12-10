@@ -60,7 +60,9 @@ export function render(show: Show, spot: Spot, t: number): Frame | null {
     }
     case "spell": {
       const cell = spellCells(spellLines(show)).cells.get(spot.zone);
-      if (!cell || e < cell.i * SPELL_STEP) return { color: "#000" };
+      // Zones without a letter frame the word with a slow, dim glow, so they're visibly in the show.
+      if (!cell) return { color: hsl(hue + 180, (0.1 + 0.05 * Math.sin(e / 600)) * fade) };
+      if (e < cell.i * SPELL_STEP) return { color: "#000" };
       const since = e - cell.i * SPELL_STEP;
       const pop = Math.exp(-since / 400); // a soft glow as the letter lands
       return { color: hsl(hue + cell.i * 25, (0.75 + 0.25 * pop) * fade), text: cell.ch };
