@@ -1,6 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { RoomMap } from "./RoomMap";
+import { current } from "./shows";
+import type { SyncClockHandle } from "./SyncClock";
+import { SyncProof } from "./SyncProof";
 import { useClock } from "./useClock";
 import { useRoomState } from "./useRoomState";
 import { useShows } from "./useShows";
@@ -9,8 +13,28 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
   const { clock } = useClock();
   const shows = useShows();
   const room = useRoomState();
+  const [takeover, setTakeover] = useState<string | null>(null);
+  const syncClock = useRef<SyncClockHandle>(null);
+
+  // Watch the shared timeline for shows that take over the projector.
+  useEffect(() => {
+    let raf = 0;
+    let was: string | null = null;
+    const tick = () => {
+      const t = clock.now();
+      const name = current(shows.current, t)?.name ?? null;
+      const now = name === "sync" ? name : null;
+      if (now !== was) setTakeover((was = now));
+      if (now === "sync") syncClock.current?.update(t);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [clock, shows]);
 
   return (
+    <>
+    {takeover === "sync" && <SyncProof ref={syncClock} sync={room?.sync} />}
     <main className="grid min-h-dvh grid-cols-[1fr_auto] gap-12 p-12">
       <section className="flex flex-col gap-8">
         <header>
@@ -33,5 +57,6 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
         )}
       </aside>
     </main>
+    </>
   );
 }

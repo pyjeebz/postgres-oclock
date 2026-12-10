@@ -6,6 +6,7 @@ import { current, render } from "./shows";
 import { useClock } from "./useClock";
 import { useHello } from "./useHello";
 import { useShows } from "./useShows";
+import { SyncClock, type SyncClockHandle } from "./SyncClock";
 
 export function Pixel({ zone }: { zone: number }) {
   const spot = spotOf(zone);
@@ -14,6 +15,8 @@ export function Pixel({ zone }: { zone: number }) {
   useHello(spot.zone, clock);
   const screen = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLParagraphElement>(null);
+  const syncBox = useRef<HTMLDivElement>(null);
+  const syncClock = useRef<SyncClockHandle>(null);
   const [joined, setJoined] = useState(false);
   const [live, setLive] = useState(false);
 
@@ -27,6 +30,8 @@ export function Pixel({ zone }: { zone: number }) {
       const frame = show ? render(show, spot, t) : null;
       if (screen.current) screen.current.style.background = frame?.color ?? "#000";
       if (caption.current) caption.current.textContent = frame?.text ?? "";
+      if (syncBox.current) syncBox.current.style.display = frame?.sync ? "flex" : "none";
+      if (frame?.sync) syncClock.current?.update(t);
       if (!!frame !== wasLive) setLive((wasLive = !!frame));
       raf = requestAnimationFrame(tick);
     };
@@ -60,6 +65,15 @@ export function Pixel({ zone }: { zone: number }) {
       onClick={() => setJoined(true)}
     >
       <p ref={caption} className="text-[28vw] font-black leading-none text-black/80" />
+      <div ref={syncBox} className="flex-col items-center gap-6 px-4 text-center" style={{ display: "none" }}>
+        <SyncClock ref={syncClock} />
+        <p className="font-mono text-base text-white/80">
+          {state.synced
+            ? `your clock was ${Math.abs(state.firstOffset).toFixed(0)} ms off · now ±${state.err.toFixed(0)} ms`
+            : "syncing…"}
+        </p>
+        <p className="text-sm tracking-[0.3em] text-white/60">EVERY PHONE · ONE POSTGRES CLOCK</p>
+      </div>
       {!live && (
         <div className="flex flex-col items-center gap-2 text-center">
           <p className="text-sm tracking-[0.3em] text-neutral-500">POSTGRES O&apos;CLOCK · ZONE {spot.zone}</p>

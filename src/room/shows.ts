@@ -8,7 +8,7 @@ export type Show = {
   duration: number;
 };
 
-export type Frame = { color: string; text?: string };
+export type Frame = { color: string; text?: string; sync?: boolean };
 
 const hsl = (h: number, l: number) => `hsl(${h} 90% ${Math.max(0, Math.min(1, l)) * 60}%)`;
 const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
@@ -40,6 +40,12 @@ export function render(show: Show, spot: Spot, t: number): Frame | null {
       const d = front - xOf(spot);
       const l = Math.exp(-(d * d) / (2 * 0.12 * 0.12));
       return { color: hsl(hue + Math.floor(e / period) * 40, l * fade) };
+    }
+    case "sync": {
+      // The sync proof: every phone ticks on the same Postgres second.
+      const ms = t % 1000;
+      const l = 0.12 + 0.5 * Math.exp(-ms / 180);
+      return { color: hsl(hue, l * fade), sync: true };
     }
     default:
       return null;
