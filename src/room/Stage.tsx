@@ -6,6 +6,9 @@ import { supabase } from "@/lib/supabase";
 const SHOWS = [
   { name: "wave", label: "Wave" },
   { name: "pulse", label: "Pulse" },
+  { name: "sync", label: "Sync proof" },
+  { name: "ripple", label: "Ripple" },
+  { name: "countdown", label: "Countdown" },
 ];
 
 export function Stage() {
@@ -15,7 +18,10 @@ export function Stage() {
   const [auto, setAuto] = useState<{ autoplay: boolean; every_min: number } | null>(null);
 
   useEffect(() => {
-    void supabase().rpc("autoplay_status").then(({ data }) => setAuto(data));
+    const load = () => void supabase().rpc("autoplay_status").then(({ data }) => setAuto(data));
+    load();
+    const t = setInterval(load, 5000); // other stage tabs and Cron change it too
+    return () => clearInterval(t);
   }, []);
 
   const toggleAuto = async (enabled: boolean, every = auto?.every_min ?? 3) => {

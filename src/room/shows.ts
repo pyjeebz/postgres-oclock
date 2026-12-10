@@ -41,6 +41,23 @@ export function render(show: Show, spot: Spot, t: number): Frame | null {
       const l = Math.exp(-(d * d) / (2 * 0.12 * 0.12));
       return { color: hsl(hue + Math.floor(e / period) * 40, l * fade) };
     }
+    case "ripple": {
+      // Rings spread out from one zone, measured in seats.
+      const from = Math.round(num(show.params.zone, Math.ceil((ROWS * COLS) / 2)));
+      const r0 = Math.floor((from - 1) / COLS), c0 = (from - 1) % COLS;
+      const dist = Math.hypot(spot.col - c0, spot.row - r0);
+      const radius = ((e % 2500) / 2500) * (COLS + 1);
+      const d = dist - radius;
+      const l = Math.exp(-(d * d) / (2 * 0.7 * 0.7));
+      return { color: hsl(hue + 40 * Math.floor(e / 2500), l * fade) };
+    }
+    case "countdown": {
+      // 10 … 1, one gentle beat per second, then the whole room glows gold.
+      const n = 10 - Math.floor(e / 1000);
+      const beat = Math.exp(-(e % 1000) / 350);
+      if (n <= 0) return { color: hsl(45, fade) };
+      return { color: hsl(hue + (10 - n) * 20, 0.15 + 0.55 * beat), text: String(n) };
+    }
     case "sync": {
       // The sync proof: every phone ticks on the same Postgres second.
       const ms = t % 1000;
