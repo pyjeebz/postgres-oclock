@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { spotOf } from "./layout";
 import { current, render } from "./shows";
 import { useClock } from "./useClock";
+import { useHello } from "./useHello";
 import { useShows } from "./useShows";
 
 export function Pixel({ zone }: { zone: number }) {
   const spot = spotOf(zone);
   const { clock, state } = useClock();
   const shows = useShows();
+  useHello(spot.zone, clock);
   const screen = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLParagraphElement>(null);
   const [joined, setJoined] = useState(false);

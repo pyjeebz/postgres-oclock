@@ -1,0 +1,31 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
+
+export type RoomState = {
+  live: number;
+  zones: Record<string, number>;
+  sync: {
+    n: number;
+    err_median: number | null;
+    err_p95: number | null;
+    before_median: number | null;
+    before_max: number | null;
+    offset_spread: number | null;
+  };
+};
+
+export function useRoomState(every = 3000) {
+  const [state, setState] = useState<RoomState | null>(null);
+  useEffect(() => {
+    const load = async () => {
+      const { data } = await supabase().rpc("room_state");
+      if (data) setState(data as RoomState);
+    };
+    void load();
+    const t = setInterval(load, every);
+    return () => clearInterval(t);
+  }, [every]);
+  return state;
+}
