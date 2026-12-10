@@ -14,6 +14,8 @@ export type RoomState = {
     before_max: number | null;
     offset_spread: number | null;
   };
+  shows: number;
+  autoplay: { on: boolean; next_at: number | null };
 };
 
 export function useRoomState(every = 3000) {

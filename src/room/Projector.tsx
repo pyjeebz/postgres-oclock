@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { HowItWorks } from "./HowItWorks";
 import { RoomMap } from "./RoomMap";
 import { current, spellLines } from "./shows";
 import { WordReveal, type WordRevealHandle } from "./WordReveal";
@@ -49,6 +50,7 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
           <p className="mt-2 font-mono text-3xl text-emerald-400">SELECT * FROM crowd;</p>
         </header>
         <RoomMap clock={clock} shows={shows} zones={room?.zones ?? {}} />
+        <HowItWorks room={room} clock={clock} />
       </section>
       <aside className="flex w-80 flex-col items-center gap-6 text-center">
         <div className="rounded-2xl bg-white p-4" dangerouslySetInnerHTML={{ __html: qr }} />
