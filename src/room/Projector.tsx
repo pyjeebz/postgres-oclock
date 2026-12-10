@@ -12,10 +12,10 @@ import { useClock } from "./useClock";
 import { useRoomState } from "./useRoomState";
 import { useShows } from "./useShows";
 
-export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
+export function Projector({ qr, joinUrl, code = null, roomName }: { qr: string; joinUrl: string; code?: string | null; roomName?: string }) {
   const { clock } = useClock();
-  const shows = useShows();
-  const room = useRoomState();
+  const shows = useShows(code);
+  const room = useRoomState(code);
   const [takeover, setTakeover] = useState<{ name: string; lines?: string[] } | null>(null);
   const syncClock = useRef<SyncClockHandle>(null);
   const reveal = useRef<WordRevealHandle>(null);
@@ -50,6 +50,7 @@ export function Projector({ qr, joinUrl }: { qr: string; joinUrl: string }) {
         <header>
           <h1 className="text-7xl font-black tracking-tight">POSTGRES O&apos;CLOCK</h1>
           <p className="mt-2 font-mono text-3xl text-emerald-400">SELECT * FROM crowd;</p>
+          {roomName && <p className="mt-3 text-3xl font-semibold text-neutral-300">{roomName}</p>}
         </header>
         <RoomMap clock={clock} shows={shows} zones={room?.zones ?? {}} />
         <HowItWorks room={room} clock={clock} />

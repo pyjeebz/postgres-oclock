@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { supabase } from "@/lib/supabase";
+import { roomApi } from "./api";
 import type { ServerClock } from "./clock";
 
 function pixelId() {
@@ -15,12 +15,12 @@ function pixelId() {
 }
 
 /** Check in every 30 s so the projector can count this phone and its clock error. */
-export function useHello(zone: number, clock: ServerClock) {
+export function useHello(zone: number, clock: ServerClock, code: string | null = null) {
   useEffect(() => {
     const pid = pixelId();
     const send = () => {
       const s = clock.state;
-      void supabase().rpc("hello", {
+      void roomApi(code).hello({
         pid,
         zone,
         err: s.synced ? s.err : null,
@@ -35,5 +35,5 @@ export function useHello(zone: number, clock: ServerClock) {
       clearInterval(timer);
       off();
     };
-  }, [zone, clock]);
+  }, [zone, clock, code]);
 }

@@ -9,11 +9,11 @@ import { useHello } from "./useHello";
 import { useShows } from "./useShows";
 import { SyncClock, type SyncClockHandle } from "./SyncClock";
 
-export function Pixel({ zone }: { zone: number }) {
+export function Pixel({ zone, code = null, roomName }: { zone: number; code?: string | null; roomName?: string }) {
   const spot = spotOf(zone);
   const { clock, state } = useClock();
-  const shows = useShows();
-  useHello(spot.zone, clock);
+  const shows = useShows(code);
+  useHello(spot.zone, clock, code);
   const screen = useRef<HTMLDivElement>(null);
   const caption = useRef<HTMLParagraphElement>(null);
   const syncBox = useRef<HTMLDivElement>(null);
@@ -91,7 +91,7 @@ export function Pixel({ zone }: { zone: number }) {
       </div>
       {!live && (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-sm tracking-[0.3em] text-neutral-500">POSTGRES O&apos;CLOCK · ZONE {spot.zone}</p>
+          <p className="text-sm tracking-[0.3em] text-neutral-500">{roomName ? roomName.toUpperCase() : "POSTGRES O'CLOCK"} · ZONE {spot.zone}</p>
           {joined ? (
             <p className="text-lg text-neutral-300">You&apos;re a pixel. Keep this screen up.</p>
           ) : (

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { COLS, ROWS } from "./layout";
 
 /** The room as the audience sees it: stage at the top, back row at the bottom. */
-export function ZonePicker() {
+export function ZonePicker({ base = "" }: { base?: string }) {
   const rows = Array.from({ length: ROWS }, (_, r) => ROWS - 1 - r);
   return (
     <div className="flex w-full max-w-md flex-col gap-2">
@@ -14,7 +14,7 @@ export function ZonePicker() {
             return (
               <Link
                 key={zone}
-                href={`/t/${zone}`}
+                href={`${base}/t/${zone}`}
                 className="rounded-md border border-neutral-700 py-3 text-center font-mono text-neutral-200 active:bg-emerald-500 active:text-black"
               >
                 {zone}

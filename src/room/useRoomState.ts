@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { roomApi } from "./api";
 
 export type RoomState = {
   live: number;
@@ -18,16 +18,16 @@ export type RoomState = {
   autoplay: { on: boolean; next_at: number | null };
 };
 
-export function useRoomState(every = 3000) {
+export function useRoomState(code: string | null = null, every = 3000) {
   const [state, setState] = useState<RoomState | null>(null);
   useEffect(() => {
     const load = async () => {
-      const { data } = await supabase().rpc("room_state");
+      const { data } = await roomApi(code).state();
       if (data) setState(data as RoomState);
     };
     void load();
     const t = setInterval(load, every);
     return () => clearInterval(t);
-  }, [every]);
+  }, [code, every]);
   return state;
 }

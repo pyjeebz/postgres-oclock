@@ -76,6 +76,16 @@ flowchart LR
 - `/t/[n]`: the phone, as pixel *n*
 - `/room`: the projector, with the join QR, pixels live, a floor map lit by the same `render()` the phones run, and a live "how it works" strip
 - `/stage`: the laptop console, with show buttons, lead time and the autoplay toggle (needs the stage key)
+- `/host`: create your own room (see below)
+
+## Host your own room
+
+Open `/host`, name your room, and you get two things:
+
+- a **room code** for the crowd. Phones join at `/r/CODE`, and the projector at `/r/CODE/room` shows it as a QR code.
+- a **stage key** for you, shown once. Postgres keeps only its SHA-256 hash, and `room_play()` checks it before a show can start.
+
+Each room gets its own private Realtime channel (`room:CODE`), its own catch-up, heartbeat counts and projector stats, and its own autoplay. One Cron job walks every room that has autoplay on. RLS still lets phones only listen.
 
 ## Numbers
 

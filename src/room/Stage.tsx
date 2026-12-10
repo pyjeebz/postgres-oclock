@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { roomApi } from "./api";
 
 const SHOWS: { name: string; label: string; params?: Record<string, unknown> }[] = [
   { name: "wave", label: "Wave" },
@@ -13,52 +13,53 @@ const SHOWS: { name: string; label: string; params?: Record<string, unknown> }[]
   { name: "spell", label: "Spell SELECT * FROM crowd;", params: { word: "crowd" } },
 ];
 
-export function Stage() {
+export function Stage({ code = null, title = "Stage" }: { code?: string | null; title?: string }) {
+  const api = roomApi(code);
   const [key, setKey] = useState("");
   const [lead, setLead] = useState(3);
   const [log, setLog] = useState<string[]>([]);
   const [auto, setAuto] = useState<{ autoplay: boolean; every_min: number } | null>(null);
 
   useEffect(() => {
-    const load = () => void supabase().rpc("autoplay_status").then(({ data }) => setAuto(data));
+    const load = () => void roomApi(code).autoplayStatus().then(({ data }) => setAuto(data));
     load();
     const t = setInterval(load, 5000); // other stage tabs and Cron change it too
     return () => clearInterval(t);
-  }, []);
+  }, [code]);
 
   const toggleAuto = async (enabled: boolean, every = auto?.every_min ?? 3) => {
-    const { data, error } = await supabase().rpc("set_autoplay", { key, enabled, every_min: every });
+    const { data, error } = await api.setAutoplay(key, enabled, every);
     if (error) setLog((l) => [`✗ autoplay: ${error.message}`, ...l].slice(0, 8));
     else setAuto(data);
   };
 
   const playSet = async () => {
-    const { error } = await supabase().rpc("play_set", { key });
+    const { error } = await api.playSet(key);
     setLog((l) => [error ? `✗ set: ${error.message}` : "▶ full set", ...l].slice(0, 8));
   };
 
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration
-      setKey(localStorage.getItem("stage-key") ?? "");
+      setKey(localStorage.getItem(roomApi(code).stageKeyStorage) ?? "");
     } catch {}
-  }, []);
+  }, [code]);
 
   const saveKey = (k: string) => {
     setKey(k);
     try {
-      localStorage.setItem("stage-key", k);
+      localStorage.setItem(api.stageKeyStorage, k);
     } catch {}
   };
 
   const play = async (name: string, params: Record<string, unknown> = {}) => {
-    const { data, error } = await supabase().rpc("play", { key, name, params, lead_ms: lead * 1000 });
+    const { data, error } = await api.play(key, name, params, lead * 1000);
     setLog((l) => [error ? `✗ ${name}: ${error.message}` : `▶ ${name} #${data.id} in ${lead}s`, ...l].slice(0, 8));
   };
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-6">
-      <h1 className="text-2xl font-bold">Stage</h1>
+      <h1 className="text-2xl font-bold">{title}</h1>
       <label className="flex flex-col gap-1 text-sm text-neutral-400">
         Stage key
         <input
