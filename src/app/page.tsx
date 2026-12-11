@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ZonePicker } from "@/room/ZonePicker";
 
 export default function Home() {
@@ -9,6 +10,9 @@ export default function Home() {
       </div>
       <p className="max-w-sm text-sm text-neutral-400">Tap the zone you&apos;re sitting in. Your phone becomes one pixel of the room.</p>
       <ZonePicker />
+      <Link href="/host" className="mt-4 text-sm text-neutral-500 underline-offset-4 hover:text-emerald-400 hover:underline">
+        Host your own room →
+      </Link>
     </main>
   );
 }
