@@ -20,13 +20,19 @@ export function useHello(zone: number, clock: ServerClock, code: string | null =
     const pid = pixelId();
     const send = () => {
       const s = clock.state;
-      void roomApi(code).hello({
-        pid,
-        zone,
-        err: s.synced ? s.err : null,
-        clock_offset: s.synced ? s.offset : null,
-        first_err: s.synced ? s.firstErr : null,
-      });
+      // supabase-js builders are lazy: nothing is sent until something calls then().
+      roomApi(code)
+        .hello({
+          pid,
+          zone,
+          err: s.synced ? s.err : null,
+          clock_offset: s.synced ? s.offset : null,
+          first_err: s.synced ? s.firstErr : null,
+        })
+        .then(
+          () => {},
+          () => {}, // offline for a moment: the next check-in will catch up
+        );
     };
     send();
     const timer = setInterval(send, 30_000);
